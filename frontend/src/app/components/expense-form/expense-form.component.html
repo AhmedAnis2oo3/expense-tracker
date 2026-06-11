@@ -1,0 +1,128 @@
+<!-- src/app/components/expense-form/expense-form.component.html -->
+<!-- Add / Edit Expense Form with reactive validation -->
+
+<!-- Loading expense data (edit mode) -->
+<div *ngIf="isLoadingData" class="loading-overlay">
+  <div class="loading-spinner-lg"></div>
+  <div>Loading expense...</div>
+</div>
+
+<!-- Form -->
+<div *ngIf="!isLoadingData">
+  <div class="page-heading">
+    <h1>{{ isEditMode ? 'Edit Expense' : 'Add New Expense' }}</h1>
+    <p>{{ isEditMode ? 'Update the details of this expense' : 'Record a new expense entry' }}</p>
+  </div>
+
+  <div class="panel" style="max-width:680px;">
+    <form [formGroup]="expenseForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <div class="form-grid">
+
+        <!-- Title -->
+        <div class="form-group">
+          <label class="form-label" for="title">Title *</label>
+          <input
+            id="title"
+            type="text"
+            class="form-input"
+            [class.error]="hasError(title)"
+            formControlName="title"
+            placeholder="e.g. Weekly Groceries"
+            maxlength="100"
+          />
+          <div class="form-error" *ngIf="hasError(title)">
+            <span *ngIf="title.errors?.['required']">Title is required</span>
+            <span *ngIf="title.errors?.['minlength']">At least 2 characters required</span>
+            <span *ngIf="title.errors?.['maxlength']">Maximum 100 characters</span>
+          </div>
+        </div>
+
+        <!-- Amount -->
+        <div class="form-group">
+          <label class="form-label" for="amount">Amount (USD) *</label>
+          <input
+            id="amount"
+            type="number"
+            class="form-input"
+            [class.error]="hasError(amount)"
+            formControlName="amount"
+            placeholder="0.00"
+            min="0.01"
+            step="0.01"
+          />
+          <div class="form-error" *ngIf="hasError(amount)">
+            <span *ngIf="amount.errors?.['required']">Amount is required</span>
+            <span *ngIf="amount.errors?.['min']">Amount must be greater than 0</span>
+            <span *ngIf="amount.errors?.['max']">Amount cannot exceed $999,999.99</span>
+          </div>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label class="form-label" for="category">Category *</label>
+          <select
+            id="category"
+            class="form-select"
+            [class.error]="hasError(category)"
+            formControlName="category"
+          >
+            <option value="">Select a category…</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+          </select>
+          <div class="form-error" *ngIf="hasError(category)">
+            <span *ngIf="category.errors?.['required']">Please select a category</span>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+          <label class="form-label" for="date">Date *</label>
+          <input
+            id="date"
+            type="date"
+            class="form-input"
+            [class.error]="hasError(date)"
+            formControlName="date"
+          />
+          <div class="form-error" *ngIf="hasError(date)">
+            <span *ngIf="date.errors?.['required']">Date is required</span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group full-width">
+          <label class="form-label" for="description">Description <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label>
+          <textarea
+            id="description"
+            class="form-textarea"
+            [class.error]="hasError(description)"
+            formControlName="description"
+            placeholder="Add any notes about this expense…"
+            rows="3"
+            maxlength="500"
+          ></textarea>
+          <div style="display:flex;justify-content:space-between;">
+            <div class="form-error" *ngIf="hasError(description)">
+              <span *ngIf="description.errors?.['maxlength']">Maximum 500 characters</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-align:right;margin-top:4px;">
+              {{ description.value?.length || 0 }}/500
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+          <span *ngIf="isLoading" class="loading-spinner"></span>
+          <span>{{ isLoading ? 'Saving…' : (isEditMode ? 'Update Expense' : 'Save Expense') }}</span>
+        </button>
+      </div>
+
+    </form>
+  </div><!-- /panel -->
+</div>

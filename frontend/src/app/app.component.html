@@ -1,0 +1,34 @@
+<!-- src/app/app.component.html -->
+<!-- Root layout: sidebar nav + router outlet + toast overlay -->
+
+<div class="app-shell">
+  <!-- Mobile sidebar overlay -->
+  <div class="sidebar-overlay" [class.open]="sidebarOpen" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar navigation -->
+  <app-navbar [sidebarOpen]="sidebarOpen" (closeSidebar)="closeSidebar()"></app-navbar>
+
+  <!-- Main content area -->
+  <main class="main-content">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" (click)="toggleSidebar()" aria-label="Toggle menu">☰</button>
+        <span class="topbar-title">{{ pageTitle }}</span>
+      </div>
+      <div class="topbar-actions">
+        <a routerLink="/expenses/new" class="btn btn-primary">
+          <span>＋</span> Add Expense
+        </a>
+      </div>
+    </header>
+
+    <!-- Routed page content -->
+    <div class="page">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>
+
+<!-- Global toast notifications -->
+<app-toast></app-toast>

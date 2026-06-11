@@ -1,0 +1,45 @@
+<!-- src/app/components/navbar/navbar.component.html -->
+<aside class="sidebar" [class.open]="sidebarOpen">
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">💸</div>
+      <div class="logo-text">Expense<span>IQ</span></div>
+    </div>
+  </div>
+
+  <!-- Navigation links -->
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+
+    <a class="nav-item"
+       routerLink="/dashboard"
+       routerLinkActive="active"
+       (click)="onClose()">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+
+    <div class="nav-section-label">Expenses</div>
+
+    <a class="nav-item"
+       routerLink="/expenses"
+       routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }"
+       (click)="onClose()">
+      <span class="nav-icon">📋</span> All Expenses
+    </a>
+
+    <a class="nav-item"
+       routerLink="/expenses/new"
+       routerLinkActive="active"
+       (click)="onClose()">
+      <span class="nav-icon">➕</span> Add Expense
+    </a>
+  </nav>
+
+  <!-- Footer -->
+  <div class="sidebar-footer">
+    <div>MEAN Stack v1.0</div>
+    <div style="margin-top:3px; opacity:0.7;">MongoDB · Express · Angular · Node</div>
+  </div>
+</aside>

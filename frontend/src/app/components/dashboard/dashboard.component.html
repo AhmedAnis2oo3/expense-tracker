@@ -1,0 +1,128 @@
+<!-- src/app/components/dashboard/dashboard.component.html -->
+<!-- Dashboard View — statistics overview and recent transactions -->
+
+<!-- Loading state -->
+<div *ngIf="isLoading" class="loading-overlay">
+  <div class="loading-spinner-lg"></div>
+  <div>Loading dashboard...</div>
+</div>
+
+<!-- Error state -->
+<div *ngIf="error && !isLoading" class="empty-state">
+  <div class="empty-icon">⚠️</div>
+  <div class="empty-title">Failed to load data</div>
+  <div class="empty-text">{{ error }}</div>
+  <button class="btn btn-primary" style="margin-top:16px" (click)="loadStats()">Retry</button>
+</div>
+
+<!-- Dashboard content -->
+<div *ngIf="!isLoading && !error && stats">
+
+  <div class="page-heading">
+    <h1>Financial Overview</h1>
+    <p>Track your spending patterns and manage expenses</p>
+  </div>
+
+  <!-- ── Stat cards ── -->
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-label">Total All Time</div>
+      <div class="stat-value">{{ formatCurrency(stats.allTimeTotal) }}</div>
+      <div class="stat-sub">{{ stats.totalCount }} transaction{{ stats.totalCount !== 1 ? 's' : '' }}</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-label">This Month</div>
+      <div class="stat-value">{{ formatCurrency(stats.thisMonthTotal) }}</div>
+      <div class="stat-sub">Current period</div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-label">Last Month</div>
+      <div class="stat-value">{{ formatCurrency(stats.lastMonthTotal) }}</div>
+      <div class="stat-sub">
+        <ng-container *ngIf="stats.lastMonthTotal > 0">
+          <span [style.color]="getMonthChange() > 0 ? 'var(--accent-danger)' : 'var(--accent-success)'">
+            {{ getMonthChange() > 0 ? '▲' : '▼' }}
+            {{ getMonthChange() | number:'1.1-1' }}% vs last month
+          </span>
+        </ng-container>
+        <ng-container *ngIf="stats.lastMonthTotal === 0">Previous period</ng-container>
+      </div>
+    </div>
+
+    <div class="stat-card orange">
+      <div class="stat-label">Avg per Transaction</div>
+      <div class="stat-value">
+        {{ stats.totalCount > 0 ? formatCurrency(stats.allTimeTotal / stats.totalCount) : '$0.00' }}
+      </div>
+      <div class="stat-sub">Overall average</div>
+    </div>
+  </div>
+
+  <!-- ── Two-panel row ── -->
+  <div class="dashboard-panels">
+
+    <!-- Category breakdown chart -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📂 Spending by Category</div>
+      </div>
+
+      <div *ngIf="stats.categoryBreakdown.length === 0" class="empty-state" style="padding:30px 0">
+        <div class="empty-icon">📊</div>
+        <div class="empty-title">No data yet</div>
+        <div class="empty-text">Add expenses to see the breakdown</div>
+      </div>
+
+      <div *ngFor="let cat of stats.categoryBreakdown.slice(0, 6)" class="category-bar">
+        <div class="category-bar-header">
+          <span>{{ getCategoryIcon(cat._id) }} {{ cat._id }}</span>
+          <span>{{ formatCurrency(cat.total) }}</span>
+        </div>
+        <div class="bar-track">
+          <div
+            class="bar-fill"
+            [style.width.%]="getCategoryPercentage(cat, stats.categoryBreakdown)"
+            [style.background]="getCategoryColor(cat._id)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent transactions -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🕐 Recent Transactions</div>
+        <a routerLink="/expenses" class="btn btn-ghost" style="padding:5px 12px;font-size:0.8rem;">View All</a>
+      </div>
+
+      <div *ngIf="stats.recentExpenses.length === 0" class="empty-state" style="padding:30px 0">
+        <div class="empty-icon">🧾</div>
+        <div class="empty-title">No transactions</div>
+        <div class="empty-text">Your recent expenses will appear here</div>
+      </div>
+
+      <div *ngFor="let exp of stats.recentExpenses" class="recent-item">
+        <div class="recent-icon" [style.background]="getCategoryColor(exp.category) + '22'">
+          {{ getCategoryIcon(exp.category) }}
+        </div>
+        <div class="recent-info">
+          <div class="recent-title">{{ exp.title }}</div>
+          <div class="recent-date">{{ formatDate(exp.date) }} · {{ exp.category }}</div>
+        </div>
+        <div class="recent-amount">-{{ formatCurrency(exp.amount) }}</div>
+      </div>
+    </div>
+
+  </div><!-- /dashboard-panels -->
+
+  <!-- Quick add CTA when empty -->
+  <div *ngIf="stats.totalCount === 0" class="panel" style="text-align:center;padding:40px;">
+    <div style="font-size:2.5rem;margin-bottom:12px;">💸</div>
+    <div style="font-size:1.1rem;font-weight:600;margin-bottom:8px;">Get started</div>
+    <div style="color:var(--text-secondary);margin-bottom:20px;">Add your first expense to start tracking your finances</div>
+    <a routerLink="/expenses/new" class="btn btn-primary">+ Add First Expense</a>
+  </div>
+
+</div>
